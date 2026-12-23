@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KuyaRhud’s winter tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Pixelify+Sans:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#eef5fb;color:#1d3557;font:16px Nunito,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header,nav{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding:10px}
+header{top:0}nav{bottom:0}p{margin:3px}
+.by{font:700 14px Nunito;color:#4a6a8f}
+h1{margin:0;font:400 clamp(48px,15vw,76px)/1.05 'Berkshire Swash',cursive;color:#a4243b;text-shadow:0 2px 0 #fff,0 5px 0 #b9d3ea}
+#count{font:clamp(22px,6.5vw,32px) 'Berkshire Swash',cursive;color:#9a6412;text-shadow:0 0 14px #ffd36b}
+#count:before,#count:after{content:" ❄ ";color:#7fa8d0;font-size:.7em}
+#note{display:inline-block;background:#ffffffe6;border-radius:20px;padding:5px 14px;font-size:14px}
+button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 17px 'Pixelify Sans',monospace;border:0;margin:8px 7px;padding:12px 16px;color:#fff1d0;background:repeating-linear-gradient(#a8673a 0 9px,#8f532d 9px 12px);box-shadow:0 -4px #3b2416,0 4px #3b2416,-4px 0 #3b2416,4px 0 #3b2416,inset 0 3px #d19258,inset 0 -5px #6b3b20,0 10px #1d355730;text-shadow:2px 2px #3b2416;cursor:pointer}
+button:active{transform:translateY(3px)}
+button:focus-visible{outline:3px solid #a4243b;outline-offset:6px}
+button:disabled{opacity:.5}
+button svg{height:22px;shape-rendering:crispEdges}
+#leave,#send{position:relative;display:flex;width:min(310px,88%);margin:10px auto 12px;padding:18px;font-size:21px}
+#leave:before{content:"";position:absolute;left:-4px;right:-4px;top:-8px;height:14px;background:linear-gradient(#fff 0 8px,#0000 0),repeating-linear-gradient(90deg,#fff 0 9px,#0000 9px 15px,#fff 15px 21px,#0000 21px 33px)}
+dialog{width:min(420px,86vw);max-height:80vh;border:6px double #a9c8e6;border-radius:24px;background:#fbfdff;color:#1d3557}
+dialog::backdrop{background:#1d355788}
+input,textarea,select{box-sizing:border-box;width:100%;margin:5px 0;padding:11px;font:16px Nunito,sans-serif;border:2px solid #c5daee;border-radius:12px;background:#fff;color:#1d3557}
+dialog img{max-width:100%}
+#left{font:clamp(26px,8vw,40px) 'Berkshire Swash',cursive;text-align:center;color:#9a6412;margin:14px 0}
+.big{font-size:90px;text-align:center;animation:pop 1s}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg)}70%{transform:scale(1.2) rotate(8deg)}}
+header{background:radial-gradient(ellipse at 50% 35%,#ffffffe0 30%,#ffffff00 72%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#35588a,#13233f 75%);color:#fff}
+#fx[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fx div,#fx svg,#fx img{position:absolute;box-sizing:border-box}
+#fx .st{position:relative;width:240px;height:330px;perspective:700px}
+#fx p{font:700 18px 'Pixelify Sans',monospace;text-align:center;margin-top:24px}
+#fx .back,#fx .pocket{left:10px;top:190px;width:220px;height:130px;background:var(--c);border-radius:6px}
+#fx .back{filter:brightness(.65)}
+#fx .pocket{z-index:3;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -8px #0003}
+#fx .flap{left:10px;top:190px;width:220px;height:80px;background:var(--c);filter:brightness(1.18);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg)}
+#fx .paper{left:30px;top:0;width:180px;height:100px;padding:10px;background:#fffaf0;color:#1d3557;font:14px/20px Nunito,sans-serif;transform-style:preserve-3d}
+#fx .paper span{display:block;height:80px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#fx .fold{left:0;top:100%;width:100%;height:100%;background:#eee3cb;transform-origin:top}
+#fx .gem img{left:70px;top:0;width:100px;height:110px;object-fit:cover;border:6px solid #fffaf0}
+#fx .gem{left:0;top:60px;width:240px;text-align:center;font-size:90px}
+#fx .bx{left:40px;top:190px;width:160px;height:130px;overflow:hidden;border-radius:6px;background:var(--c);filter:brightness(.9)}
+#fx .wr{top:0;width:50%;height:100%;background:repeating-linear-gradient(45deg,var(--c) 0 14px,#ffffff55 14px 22px),var(--c)}
+#fx .lid{left:30px;top:170px;width:180px;height:34px;border-radius:6px;background:var(--c);box-shadow:inset 0 5px #ffffff55;z-index:2;transform:translateY(-600px)}
+#fx .rv,#fx .rh{background:#ffe08a;z-index:3}
+#fx .rv{left:108px;top:170px;width:24px;height:150px;transform-origin:top;transform:scaleY(0)}
+#fx .rh{left:40px;top:240px;width:160px;height:20px;transform:scaleX(0)}
+#fx .bow{left:0;top:135px;width:240px;text-align:center;font-size:52px;z-index:3;opacity:0}
+#fx .tag{left:150px;top:282px;max-width:90px;padding:4px 8px;background:#fffaf0;color:#1d3557;font:700 11px Nunito;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:4;opacity:0}
+#fx .lk{left:90px;top:232px;overflow:visible;z-index:5;opacity:0}#fx .g{top:212px}
+#fx i{position:absolute;left:112px;font-style:normal;color:#d6f0ff;z-index:6}
+</style></head><body>
+<canvas id="c" aria-label="KuyaRhud's growing Christmas tree"></canvas>
+<header><div class="by">KuyaRhud’s little winter</div><div id="count" aria-live="polite">… Little Memories</div>
+<p>Every message helps this tree grow.</p></header>
+<nav><p id="note">A tiny tree is waiting in the snow.</p>
+<button id="leave"><svg viewBox="0 0 11 8" aria-hidden="true"><path fill="#fff1d0" fill-rule="evenodd" d="M0 0h11v8H0z"/><path fill="#c8323c" fill-rule="evenodd" d="M0 0h1v1h1v1h1v1h1v1h1v1h1V4h1V3h1V2h1V1h1V0h1v1h-1v1H9v1H8v1H7v1H6v1H5V5H4V4H3V3H2V2H1V1H0z"/></svg>Leave a message</button><button id="fit"><svg viewBox="0 0 9 10" aria-hidden="true"><path fill="#8bda4f" fill-rule="evenodd" d="M4 0h1v2h1v1h1v1H6v1h1v1h1v1h1v1H0V7h1V6h1V5h1V4H2V3h1V2h1z"/><path fill="#3b2416" fill-rule="evenodd" d="M3 8h3v2H3z"/></svg>Whole tree</button><button id="owner"><svg viewBox="0 0 11 6" aria-hidden="true"><path fill="#ffd34d" fill-rule="evenodd" d="M0 1h1V0h3v1h1v1h6v2h-1v2H9V4H8v1H7V4H5v1H4v1H1V5H0zM1 2v2h3V2z"/></svg>Owner</button></nav>
+<dialog id="fx" oncancel="event.preventDefault()" aria-label="Sending your memory"></dialog>
+<dialog id="d"><div id="body"></div><button id="close">Close</button></dialog>
+<script>
+// ===== PASTE YOUR SUPABASE VALUES HERE (anon key only, never service_role) =====
+const URL_='https://wzakwhlsdkvboypytayd.supabase.co', KEY='sb_publishable_joBaOgRhIzWE0nf2I0Uvfg_mIKXFVy1';
+const db=URL_.startsWith('http')?supabase.createClient(URL_,KEY):null;
+const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
+const items=[], seen=new Set(); let shown=0, isOwner=false, live=false;
+const cam={x:0,y:-90,z:1.6,auto:true};
+const GIFTS=['🎁 Red present','🎁 Golden present','🎁 Green present','🎁 Blue present','🧸 Teddy bear','🧦 Stocking','💝 Heart gift','⭐ Star gift','❓ Mystery present','🏆 Special collectible'];
+const TINT=['#c8323c','#e8b64a','#2f9b62','#3b76d1'];
+const rnd=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5;return v-Math.floor(v)};
+const tier=i=>Math.floor((Math.sqrt(8*i+1)-1)/2);
+let H=30;
+const tiers=()=>items.length?tier(items.length-1)+1:0;
+
+function add(r,animate){
+  if(seen.has(r.id))return; seen.add(r.id);
+  r.born=animate?performance.now():0; items.push(r);
+}
+function drop(id){const n=items.findIndex(r=>r.id===id);if(n>=0){items.splice(n,1);seen.delete(id)}}
+async function load(){
+  for(let from=0;;from+=1000){
+    const {data,error}=await db.from('ornaments').select().order('seq').range(from,from+999);
+    if(error){$('note').textContent='Could not load the memories: '+error.message;return}
+    data.forEach(r=>add(r,live));
+    if(data.length<1000)break;
+  }
+  items.sort((a,b)=>a.seq-b.seq); live=true;
+}
+// Position of the i-th bough: tier k holds k+1 boughs, so the tree never runs out of room
+function spot(i){
+  const k=tier(i), j=i-k*(k+1)/2, order=(j*2+1)/(k+1)-1;
+  const w=28+k*23;
+  return {k,x:order*w*.85+(rnd(i,1)-.5)*22,y:-H+45+k*34+(rnd(i,2)-.5)*12};
+}
+// Pixel art: everything is square blocks
+let P=3;
+const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x/P)*P,Math.round(y/P)*P,Math.max(P,Math.round(w/P)*P)+.3,Math.max(P,Math.round(h/P)*P)+.3)};
+let bg,bgKey; // acrylic painting, brushed once per screen size
+function paint(W,Ht){
+  bg=document.createElement('canvas');bg.width=W*1.5;bg.height=Ht*3;const c=bg.getContext('2d');
+  c.scale(1.5,1.5);c.lineCap='round';
+  let k=0;const R=()=>rnd(++k,97), G=Ht; // G = ground line
+  const pick=a=>a[R()*a.length|0];
+  // one loaded brush stroke: several bristles, slightly uneven
+  const brush=(x,y,len,ang,wd,col)=>{const dx=Math.cos(ang)*len,dy=Math.sin(ang)*len,nx=-Math.sin(ang),ny=Math.cos(ang),bend=(R()-.5)*len*.25;
+    c.strokeStyle=col;for(let i=0;i<6;i++){const o=(i/5-.5)*wd,s=(R()-.5)*len*.3;c.globalAlpha=.45+R()*.5;c.lineWidth=wd/4*(.6+R());
+      c.beginPath();c.moveTo(x+nx*o+dx*s/len,y+ny*o+dy*s/len);c.quadraticCurveTo(x+dx/2+nx*(o+bend),y+dy/2+ny*(o+bend),x+dx+nx*o,y+dy+ny*o);c.stroke()}c.globalAlpha=1};
+  const fill=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.fill()};
+  const wash=(x,y,r,col)=>{c.fillStyle=col;for(let l=0;l<5;l++){c.beginPath();for(let a=0;a<6.3;a+=.35){const q=r*(.7+R()*.45);c.lineTo(x+Math.cos(a)*q*1.5,y+Math.sin(a)*q*.7)}c.fill()}};
+  const ink=(pts,w=1.1,col='#1b2a4acc')=>{c.strokeStyle=col;c.lineWidth=w;for(let l=0;l<2;l++){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x+(R()-.5)*2.5,y+(R()-.5)*2.5):c.moveTo(x,y));c.stroke()}};
+  const cast=(x,y,rx,ry)=>{c.fillStyle='#3d4f9a3d';c.beginPath();c.ellipse(x,y,rx,ry,.06,0,7);c.fill()};
+  // sky: deep cobalt at the top melting into cream and blush
+  const sky=c.createLinearGradient(0,G-480,0,G);
+  [[0,'#5f86bd'],[.45,'#a9c6e6'],[.75,'#e9e6ee'],[1,'#f8ded0']].forEach(a=>sky.addColorStop(...a));
+  c.fillStyle=sky;c.fillRect(0,0,W,G*2);
+  const tones=[['#4f76ad','#6c93c6','#5a82ba'],['#7ea3d0','#98b9de','#b4cdea'],['#c6d8ee','#e4ecf6','#d5d9ee'],['#f6e6e2','#fbf1e6','#f3d6cd']];
+  for(let i=0;i<520;i++){const y=G-520+R()*520,t=Math.min(3,Math.max(0,(y-G+420)/105|0));brush(R()*(W+80)-60,y,35+R()*70,(R()-.5)*.35,12+R()*16,pick(tones[t]))}
+  [['#7b5fb022',.75,300],['#ff9e7a26',.3,190],['#2f7fa822',.2,440],['#ffd08a2e',.7,185]].forEach(([col,f,h])=>wash(W*f,G-h,55,col)); // watercolour blooms
+  // thick swirled clouds
+  [[.18,330],[.8,400],[.62,265]].forEach(([f,h])=>{for(let i=0;i<60;i++){const a=R()*6.3,r=R()*38;brush(W*f+Math.cos(a)*r*1.7,G-h+Math.sin(a)*r*.5,14+R()*22,(R()-.5)*.8,8+R()*8,pick(['#fff','#fdf6ee','#e3e9f7','#fff']))}});
+  // mountains: jagged ridges, shadow faces, snow caps, rock and snow gullies
+  const jag=(a,b,rough,n=5)=>{if(!n)return[a,b];const m=[(a[0]+b[0])/2+(R()-.5)*rough*.5,(a[1]+b[1])/2+(R()-.5)*rough];return[...jag(a,m,rough*.55,n-1),...jag(m,b,rough*.55,n-1).slice(1)]};
+  const line=(p,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.stroke()};
+  [[G-120,[[-.05,100],[.14,215],[.3,130],[.48,190],[.66,120],[.88,230],[1.05,140]],'#b9c6e6','#97a6d0','#77809f',22],
+   [G-75,[[-.1,70],[.22,185],[.4,80],[.55,105],[.74,190],[.92,85],[1.1,140]],'#94a9d2','#667bac','#4c5578',30],
+   [G-45,[[-.1,75],[.1,105],[.28,45],[.45,80],[.62,40],[.82,100],[1.1,60]],'#b7c9e6','#8aa0cc','#5d6a90',18]].forEach(([base,p,lit,dark,rock,rough])=>{
+    const pts=p.map(([x,h])=>[x*W,base-h]);let ridge=[pts[0]];pts.slice(1).forEach((q,i)=>ridge.push(...jag(pts[i],q,rough).slice(1)));
+    fill([...ridge,[W*1.1,G],[-W*.1,G]],lit);
+    pts.forEach(([x,y],i)=>{const nx=pts[i+1];if(!nx||y>pts[i-1]?.[1])return;
+      const spine=jag([x,y],[x+(R()-.3)*40,base+20],34),right=ridge.filter(q=>q[0]>x&&q[0]<=nx[0]);
+      fill([...spine,[nx[0],base+20],...right.reverse()],dark);
+      for(let j=0;j<26;j++){const s=j%2?1:-1,d=8+R()*(base-y),sx=x+s*R()*d*.55,sy=y+d;line(jag([sx,sy],[sx+s*(6+R()*14),sy+12+R()*26],9,3),j%3?rock+'bb':'#ffffffdd',.8+R()*2.2)}
+      const cap=34+R()*16,l=[x-cap*.6,y+cap],r=[x+cap*.6,y+cap*.9];
+      fill([[x,y-1],...jag(l,[x-cap*.2,y+cap*.6],20,3),...jag([x,y+cap*1.3],r,26,4)],'#fff');
+      fill([[x,y],...jag([x+4,y+cap*.7],r,18,3)],'#cdd8f2');
+      line(spine,'#ffffffcc',1.4);
+      for(let j=0;j<14;j++){const d=R()*cap*1.8;brush(x+(R()-.5)*d,y+d+6,8+R()*14,R()<.5?1:2.14,3+R()*4,pick(['#ffffffcc','#e3ebfa','#f8e3e2']))}
+    });
+    line(ridge,'#ffffffdd',1.6);
+    for(let i=0;i<34;i++)brush(R()*W-30,base-8+R()*26,40+R()*50,(R()-.5)*.1,7+R()*9,pick(['#ffffff66','#dbe6f877','#f6e2e655'])); // mist
+  });
+  const pine=(x,y,h,cs)=>{brush(x,y,h*.2,-1.57,h*.07,'#5b463f');
+    for(let j=0;j<h*.9;j++){const d=j/(h*.9),yy=y-h+d*h*.92,w=d*h*.3+2,s=j%2?1:-1;brush(x,yy,w*(.5+R()*.6),s>0?.45:2.69,h*.07+2,pick(cs));
+      if(s>0&&j%2)brush(x+2,yy+2,w*.6,.45,h*.05+1,'#0d253866');if(j%9==0)brush(x-2,yy,w*.6,2.69,1.6,'#ffd9b8');
+      if(j%5==0)brush(x+s*w*.2,yy,w*.55,s>0?.4:2.74,h*.045+1.5,pick(['#fff','#eaf1fb','#dfe6f8']))}};
+  for(let i=0;i<W/15;i++)pine(i*15+R()*8,G-42+R()*8,34+R()*30,['#7f9fb8','#8fabc4','#6f91ad']);
+  for(let i=0;i<300;i++)brush(R()*W-30,G-40+R()*40,30+R()*50,(R()-.5)*.2,8+R()*10,pick(['#fff','#e8eefa','#d5dff3','#f7ece9']));
+  [[.01,132],[.33,70],[.4,52],[.7,88],[.8,128],[.97,210],[0,190]].forEach(([f,h])=>pine(W*f,G-8+R()*8,h,['#1f4a55','#2d5f66','#173a48','#3d7470']));
+  // snowfield
+  for(let i=0;i<750;i++){const y=G+R()*260-8;brush(R()*(W+60)-50,y,25+R()*55,(R()-.5)*.25,7+R()*12,pick(['#ffffff','#f4f7fd','#e3ebf8','#cfdcf2','#fff','#ded9ee']))}
+  [[.01,132],[.33,70],[.4,52],[.7,88],[.8,128],[.97,160]].forEach(([f,h])=>cast(W*f+h*.3,G+4,h*.42,h*.07));
+  cast(W*.07+70,G+9,66,10);
+  // cabin
+  const x=W*.07,y=G+6;
+  fill([[x,y],[x,y-42],[x+86,y-42],[x+86,y]],'#8a4f35');
+  for(let i=0;i<34;i++)brush(x+R()*60,y-39+(i%7)*6,18+R()*14,(R()-.5)*.06,6,pick(['#a5623e','#7a412d','#b97a4c','#683626']));
+  fill([[x-12,y-38],[x+43,y-78],[x+98,y-38]],'#fff');
+  for(let i=0;i<30;i++){const s=i%2?1:-1,d=R()*40;brush(x+43+s*d,y-74+d*.72,18,s>0?.63:2.51,8,pick(['#fff','#e6edfa','#d3def4']))}
+  brush(x+66,y-60,20,-1.57,11,'#7d4a3c');brush(x+60,y-80,12,0,7,'#fff');
+  [12,58].forEach(a=>{const gl=c.createRadialGradient(x+a+8,y-20,2,x+a+8,y-20,32);gl.addColorStop(0,'#ffc86099');gl.addColorStop(1,'#ffc86000');c.fillStyle=gl;c.fillRect(x+a-26,y-54,68,68);
+    c.fillStyle='#ffd97a';c.fillRect(x+a,y-28,16,16);brush(x+a+8,y-28,16,1.57,2,'#5a3220');brush(x+a,y-20,16,0,2,'#5a3220')});
+  brush(x+43,y-26,24,1.57,14,'#4f2a1d');brush(x+40,y-20,6,0,6,'#2f7a4a');brush(x+43,y-19,1,0,4,'#c83a3a');
+  fill([[x+52,y],[x+52,y-42],[x+86,y-42],[x+86,y]],'#2a123855');
+  ink([[x-12,y-38],[x+43,y-78],[x+98,y-38],[x-12,y-38]]);ink([[x,y-38],[x,y],[x+86,y],[x+86,y-38]]);
+  [12,58].forEach(a=>ink([[x+a,y-28],[x+a+16,y-28],[x+a+16,y-12],[x+a,y-12],[x+a,y-28]],.9));
+  [[G+44,'#e6edfb',0],[G+96,'#d3ddf5',2]].forEach(([by,col,o])=>{c.save();c.shadowColor='#2a3a7a66';c.shadowBlur=14;c.shadowOffsetY=-5;
+    const p=[[0,G*2]];for(let i=0;i<=W+20;i+=20)p.push([i,by+Math.sin(i/57+o)*11]);p.push([W,G*2]);fill(p,col);c.restore();ink(p.slice(1,-1),.8,'#5b6ca855')});
+  // small details
+  [[.22,300],[.28,312],[.33,296],[.74,265],[.79,274]].forEach(([f,h])=>ink([[W*f-6,G-h-3],[W*f,G-h],[W*f+6,G-h-4]],1.4,'#27345c'));
+  const oval=(x,y,a,b,col,r=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
+  const cx=W*.07;
+  for(let r=0;r<6;r++){ink([[cx,G-30+r*6],[cx+86,G-30+r*6]],.8,'#3a1c1088');oval(cx+1,G-28+r*6,3,3,'#c99a6a');oval(cx+85,G-28+r*6,3,3,'#c99a6a')}
+  for(let r=0;r<4;r++)for(let i=0;i<=r*3;i++){const x=cx+43-r*14+i*9.3,y=G-62+r*9;c.strokeStyle='#8ea2cc';c.lineWidth=1;c.beginPath();c.arc(x,y,5,.3,2.8);c.stroke()}
+  for(let i=0;i<14;i++){const x=cx-8+i*7.6;fill([[x,G-32],[x+4,G-32],[x+2,G-25+R()*8]],'#d8efff')}
+  c.strokeStyle='#2f7a4a';c.lineWidth=4;c.beginPath();c.arc(cx+43,G-14,6,0,7);c.stroke();oval(cx+43,G-8,3,2,'#c83a3a');
+  for(let i=0;i<9;i++){const x=cx+92+(i%4)*9+(i/4|0)*4,y=G+4-(i/4|0)*7;oval(x,y,4.5,4.5,'#7a4a2e');oval(x,y,2.5,2.5,'#d9ab76')} // woodpile
+  for(let x=W*.68;x<W+10;x+=15){brush(x,G+16,19,-1.57,4,'#7b5844');oval(x,G-4,3.5,2,'#fff');ink([[x,G+2],[x+15,G+4]],2.4,'#8c6750')} // fence
+  const sx=W*.82,sy=G+20; // snowman
+  cast(sx+8,sy+12,24,5);[[0,0,14],[0,-19,10],[0,-33,7]].forEach(([a,b,r])=>{oval(sx+a,sy+b,r,r,'#c9d6f0');oval(sx+a-2,sy+b-2,r-2,r-2,'#fff')});
+  brush(sx-9,sy-27,18,0,5,'#b8323f');brush(sx+5,sy-26,13,1.3,4,'#b8323f');brush(sx-8,sy-40,16,0,3,'#27324d');c.fillStyle='#27324d';c.fillRect(sx-5,sy-50,10,10);
+  oval(sx-3,sy-35,1.3,1.3,'#111');oval(sx+3,sy-35,1.3,1.3,'#111');fill([[sx,sy-33],[sx+11,sy-31],[sx,sy-30]],'#ef8a35');[-22,-16,-4].forEach(d=>oval(sx,sy+d,1.5,1.5,'#27324d'));
+  ink([[sx-9,sy-21],[sx-22,sy-31],[sx-21,sy-37]],1.6,'#5a3a2a');ink([[sx+9,sy-21],[sx+22,sy-29]],1.6,'#5a3a2a');
+  const dx=W*.7,dy=G-22; // deer
+  [-9,-5,7,11].forEach(a=>ink([[dx+a,dy+4],[dx+a,dy+20]],2,'#5b3d30'));oval(dx,dy,14,8,'#9a6a4c');oval(dx-12,dy-2,4,5,'#f6eee4');ink([[dx+10,dy-3],[dx+15,dy-15]],6,'#9a6a4c');oval(dx+18,dy-17,6,4,'#a8775a',.3);
+  [[14,-20],[19,-21]].forEach(([a,b])=>{ink([[dx+a,dy+b],[dx+a+2,dy+b-10],[dx+a+7,dy+b-13]],1.3,'#4a3020');ink([[dx+a+1,dy+b-6],[dx+a-4,dy+b-11]],1.3,'#4a3020')});
+  [[.03,34],[.31,20],[.66,32],[.97,28],[.4,38]].forEach(([f,d])=>{const x=W*f,y=G+d;cast(x+6,y+5,16,4);oval(x,y,11,7,'#6f7693');oval(x-2,y-4,10,4,'#fff');for(let i=0;i<7;i++)ink([[x+15,y+4],[x+15+(R()-.5)*18,y-6-R()*9]],1,'#4f5d4a');for(let i=0;i<4;i++)oval(x+9+R()*14,y-6-R()*7,2,2,'#c3303c')});
+  const v=c.createRadialGradient(W/2,G-200,W*.35,W/2,G-200,W*1.2);v.addColorStop(0,'#1b255000');v.addColorStop(1,'#1b255073');c.fillStyle=v;c.fillRect(0,0,W,G*2);
+  [12,58].forEach(a=>{const wx=W*.07+a,wy=G-22,gl=c.createRadialGradient(wx+8,wy+8,3,wx+8,wy+8,30);gl.addColorStop(0,'#ffc040aa');gl.addColorStop(1,'#ffc04000');c.fillStyle=gl;c.fillRect(wx-22,wy-22,60,60);
+    c.fillStyle='#ffe27a';c.fillRect(wx,wy,16,16);c.fillStyle='#5a3220';c.fillRect(wx+7,wy,2,16);c.fillRect(wx,wy+7,16,2);ink([[wx,wy],[wx+16,wy],[wx+16,wy+16],[wx,wy+16],[wx,wy]],1,'#3a2014')});
+  // canvas weave
+  c.lineWidth=.5;for(let i=0;i<G*2;i+=3){c.fillStyle=i%2?'#ffffff0e':'#1d355708';c.fillRect(0,i,W,1)}
+  for(let i=0;i<W;i+=3){c.fillStyle='#ffffff0a';c.fillRect(i,0,1,G*2)}
+}
+function scene(t,W,Ht,gy){
+  if(bgKey!==W+'x'+Ht){bgKey=W+'x'+Ht;paint(W,Ht)}
+  g.fillStyle='#5f86bd';g.fillRect(0,0,W,Ht);g.fillStyle='#eef2fb';g.fillRect(0,gy,W,Math.max(0,Ht-gy));
+  g.drawImage(bg,0,gy-Ht,W,Ht*2);
+  const dab=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,r,r*.8,.5,0,7);g.fill()};
+  for(let i=0;i<6;i++){const p=(t/2800+i/6)%1;dab(W*.07+66+p*18+Math.sin(p*5+i)*6,gy-78-p*60,4+p*8,`rgba(225,228,240,${.8*(1-p)})`)}
+  for(let i=0;i<80;i++)dab(rnd(i,8)*W+Math.sin(t/1400+i)*14,(rnd(i,9)*Ht+t*(.012+rnd(i,5)*.022))%Ht,i%5?1.8:3.2,'#ffffffdd');
+}
+function present(x,y,w,c){box(x-w/2,y-w*.8,w,w*.8,c);box(x-1.5,y-w*.8,3,w*.8,'#ffe08a');box(x-w/2,y-w*.55,w,3,'#ffe08a');box(x-6,y-w*.8-3,12,3,'#ffe08a')}
+function draw(t){
+  const W=innerWidth,Ht=innerHeight,letters=items.filter(r=>r.type==='letter'),gifts=items.filter(r=>r.type!=='letter'),n=letters.length,per=Math.max(3,Math.ceil(Math.sqrt(gifts.length)));
+  H+=(18+24*Math.sqrt(n)-H)*.03; // taller with every single memory, no limit
+  if(cam.auto){
+    const z=Math.min(3,Math.max(80,Ht-400)/(Math.max(H,130)+30),W/Math.max(90,H*.85,gifts.length?per*44+30:0));
+    cam.z+=(z-cam.z)*.05; cam.y=-(Ht/2-230)/cam.z; cam.x*=.9;
+  }
+  if(!cam.auto){
+    cam.z=Math.max(cam.z,Math.min(1.2,(Ht-400)/(H+30)*.6));
+    cam.x=Math.max(-H*.5,Math.min(H*.5,cam.x));
+    cam.y=Math.max(-Math.max(H,150),Math.min(cam.y,(10-Ht*.1)/cam.z));
+  }
+  P=Math.max(3,Math.ceil(1.5/cam.z)); // bigger blocks when far away keeps it fast
+  g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  g.imageSmoothingEnabled=false;
+  const gy=Ht/2+10-cam.y*cam.z;
+  scene(t,W,Ht,gy);
+  g.translate(W/2,Ht/2+10);g.scale(cam.z,cam.z);g.translate(-cam.x,-cam.y);
+  const trunk=n<4?0:6+H*.08, top=-H, fh=H-trunk, mw=fh*.4;
+  { // thick snow ground the tree is planted in
+    const R0=Math.max(120,mw+80);
+    const mound=(wd,y,top,c1,c2)=>{const gr=g.createLinearGradient(0,y,0,y+80);gr.addColorStop(0,c1);gr.addColorStop(.55,c2);gr.addColorStop(1,'#e3ebf800');g.fillStyle=gr;
+      g.beginPath();g.moveTo(-wd*1.5,y+80);g.bezierCurveTo(-wd,y+4,-wd*.5,y+top,0,y+top);g.bezierCurveTo(wd*.5,y+top,wd,y+4,wd*1.5,y+80);g.fill()};
+    mound(R0*1.15,4,-6,'#b9c9ea','#d5e0f5'); mound(R0,0,-7,'#ffffff','#e6eefb');
+    g.fillStyle='#8fa3d066';g.beginPath();g.ellipse(6,1,Math.max(20,mw*.8),6,0,0,7);g.fill(); // contact shadow
+  }
+  const hwAt=d=>mw*(d/fh)*(.65+.35*((d%24)/24))+4;
+  if(n<4){ // 1. sprout, 2. seedling
+    box(-1.5,-H,3,H,'#4f9a45');
+    for(let k=0;k<=n;k++){const y=-H+k*(H/(n+1)),w=9+k*3,sw=Math.round(Math.sin(t/700+k));
+      box(-w,y-3+sw,w,6,'#8bda4f');box(-w-3,y-6+sw,6,3,'#b5ee6a');
+      box(1,y-3-sw,w,6,'#6cc243');box(w-2,y-6-sw,6,3,'#b5ee6a');}
+  }else{
+    box(-4-H*.02,-trunk-6,8+H*.04,trunk+6,'#6b4024');
+    const vt=cam.y-(Ht/2+20)/cam.z, vb=cam.y+(Ht/2)/cam.z;
+    for(let d=Math.max(0,Math.floor((vt-top)/P)*P);d<fh&&top+d<vb;d+=P){
+      const hw=hwAt(d),y=top+d,edge=(d%24)>18;
+      box(-hw,y,hw*2,P,'#12422b');box(-hw*.8,y,hw*1.5,P,edge?'#17512f':'#22703a');box(hw*.2,y,hw*.55,P,'#06281c66');box(-hw*.75,y,hw*.3,P,'#c8f29a2e');
+      for(let j=0,m=Math.min(90,hw/(P*2));j<m;j++){const r=rnd(d,j);box((r*2-1)*(hw-P),y,P*2,P,j%3?'#2f8a42':'#63b34a')}
+      if(d%24>=24-P*2){box(-hw,y,hw*.38,P,'#fff');box(hw*.55,y,hw*.45,P,'#fff');box(-hw*.25,y,hw*.3,P,'#dcecfa')}
+    }
+    for(let i=0,m=Math.min(600,Math.floor(n*1.5)+6);i<m;i++){
+      const d=14+rnd(i,11)*(fh-20),x=(rnd(i,12)*2-1)*hwAt(d)*.85,y=top+d;
+      if(i%3)box(x,y,P,P,Math.sin(t/300+i)>0?'#fff2a8':'#d99a2b');
+      else{box(x-3,y-3,6,6,i%2?'#d93a32':'#eea62f');box(x-3,y-3,3,3,'#ffd9a0')}
+    }
+    // star
+    [[0,-15,3],[-3,-12,9],[-12,-9,27],[-6,-6,15],[-9,-3,9],[3,-3,9]].forEach(a=>box(a[0]-1.5,top+a[1]+3,a[2],3,'#ffd34d'));
+  }
+  [[-9,-2,10,4],[9,-1,11,4],[0,1,13,4],[-34,9,9,3],[40,14,12,3]].forEach(([x,y,rx,ry],i)=>{g.fillStyle='#c3d2ee';g.beginPath();g.ellipse(x,y+1.5,rx,ry,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x-1,y,rx*.9,ry*.8,0,0,7);g.fill()});
+  // each memory hangs on the tree; newest ones fill the new, lower growth
+  for(let i=0;i<n;i++){
+    const r=letters[i];
+    if(n<4){r.hx=(i%2?1:-1)*16;r.hy=-H+i*(H/(n+1))+9}
+    else{const d=Math.min(fh-9,14+19.7*Math.sqrt(i));r.hx=((i*.618+.2)%1*2-1)*hwAt(d)*.75;r.hy=top+d}
+    const age=r.born?t-r.born:1e9, x=r.hx, y=r.hy-9-(age<1500?40*(1-age/1500)**2:0);
+    if(Math.abs((r.hy-cam.y)*cam.z)>Ht)continue;
+    const c=TINT[r.style%4];
+    if(r.type==='letter'){box(x-9,y,18,15,'#fff1d0');[-9,-6,-3,0,3,6].forEach((dx,k)=>box(x+dx,y+[0,3,6,6,3,0][k],3,3,c))}
+    if(age<3000)for(let k=0;k<8;k++){const a=k*.8,q=10+age/90;box(x+Math.cos(a)*q,y+9+Math.sin(a)*q,P,P,'#fff2a8')}
+  }
+  // gift boxes under the tree, back rows drawn first
+  for(let k=gifts.length-1;k>=0;k--){
+    const r=gifts[k],j=k>>1,row=Math.floor(j/per);
+    const x=(k%2?1:-1)*(18+(j%per)*22+(row%2)*8),y=10-row*13;
+    const age=r.born?t-r.born:1e9,fall=age<1500?60*(1-age/1500)**2:0;
+    r.hx=x;r.hy=y-8;
+    present(x,y-fall,18+(k%3)*3,TINT[r.style%4]);
+    if(age<3000)for(let a=0;a<8;a++){const d=12+age/90;box(x+Math.cos(a*.8)*d,y-8+Math.sin(a*.8)*d,P,P,'#fff2a8')}
+  }
+  shown+=(items.length-shown)*.1;
+  if(db&&live){const c=Math.round(shown);$('count').textContent=c+(c===1?' Little Memory':' Little Memories')}
+  requestAnimationFrame(draw);
+}
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+addEventListener('resize',resize);resize();requestAnimationFrame(draw);
+
+// Pan, pinch, zoom, tap
+const pts=new Map();let moved=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,e)};
+cv.onpointermove=e=>{
+  const o=pts.get(e.pointerId);if(!o)return;
+  moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY);
+  const other=[...pts].find(([id])=>id!==e.pointerId);
+  if(other){const q=other[1],d=v=>Math.hypot(v.clientX-q.clientX,v.clientY-q.clientY);zoom(d(e)/(d(o)||1));moved=99}
+  else if(moved>6){cam.auto=false;cam.x-=(e.clientX-o.clientX)/cam.z;cam.y-=(e.clientY-o.clientY)/cam.z}
+  pts.set(e.pointerId,e);
+};
+function zoom(f){cam.auto=false;cam.z=Math.min(5,Math.max(.0005,cam.z*f))}
+cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.onpointerup=e=>{
+  pts.delete(e.pointerId);if(moved>8)return;
+  const x=(e.clientX-innerWidth/2)/cam.z+cam.x,y=(e.clientY-innerHeight/2-10)/cam.z+cam.y;
+  const hit=items.find(r=>r.hx!==undefined&&Math.hypot(r.hx-x,r.hy-y)<16);
+  if(hit)view(hit.id);
+};
+cv.onwheel=e=>zoom(e.deltaY<0?1.15:.87);
+$('fit').onclick=()=>cam.auto=true;
+
+// Dialogs
+let pane=0,clock=0,resync=null;
+function leavePane(){pane++;clearInterval(clock);resync=null}
+function open(html){leavePane();$('body').innerHTML=html;if(!$('d').open)$('d').showModal()}
+$('close').onclick=()=>$('d').close();
+$('d').onclose=()=>{if(!$('d').open)leavePane()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&resync)resync()});
+$('leave').onclick=()=>{
+  if(!db)return open('<p>Memories can’t be sent yet. The owner needs to connect Supabase first.</p>');
+  open('<h2>Leave a little memory</h2><button data-t="letter">Write a letter</button><button data-t="image">Send a picture gift</button>');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>form(b.dataset.t));
+};
+// Sending animation: pack while uploading, lock only after the save succeeds
+function sendFx(type,v,i,photo){
+  const fx=$('fx'),gift=type==='image',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const go=(el,k,ms,delay=0)=>el.animate(k,{duration:still?1:ms,delay:still?0:delay,fill:'forwards',easing:'cubic-bezier(.4,0,.2,1)'}).finished;
+  const q=x=>fx.querySelector(x),say=t=>q('p').textContent=t,from='From '+(v.sender.trim()||'Anonymous');
+  fx.style.setProperty('--c',['#c8323c','#b9801a','#2f8a4e','#2f6fb5','#c94773'][i]);
+  fx.innerHTML='<div class="st">'+(gift?
+    '<div class="gem"></div><div class="bx"><div class="wr" style="left:0;transform:translateX(-101%)"></div><div class="wr" style="right:0;transform:translateX(101%)"></div></div><div class="lid"></div><div class="rv"></div><div class="rh"></div><div class="bow">🎀</div><div class="tag"></div>':
+    '<div class="back"></div><div class="flap"></div><div class="paper"><span></span></div><div class="pocket"></div>')+
+    `<svg class="lk${gift?' g':''}" width="60" height="76" viewBox="0 0 60 76"><path class="sh" d="M15 40V21a15 15 0 0 1 30 0v19" fill="none" stroke="#dbe6f5" stroke-width="8"/><rect x="5" y="34" width="50" height="40" rx="9" fill="#ffd36b" stroke="#9a6412" stroke-width="4"/><path d="M30 44v20M21 49l18 10M39 49L21 59" stroke="#9a6412" stroke-width="3"/></svg></div><p role="status"></p>`;
+  if(gift){const m=new Image();m.src=photo;q('.gem').append(m);q('.tag').textContent=from}
+  else{
+    q('span').textContent=(v.title?v.title+'\n':'')+v.content;
+    q('.paper').insertAdjacentHTML('beforeend','<div class="fold"></div>');
+  }
+  fx.showModal();
+  const pack=(async()=>{
+    if(gift){
+      say('Wrapping your gift…');
+      await go(q('.gem'),[{transform:'translateY(-140px) rotate(-30deg)',opacity:0},{transform:'none',opacity:1}],600);
+      await go(q('.gem'),[{transform:'none'},{transform:'translateY(160px) scale(.4)',opacity:0}],600,250);
+      await go(q('.lid'),[{transform:'translateY(-170px) rotate(16deg)'},{transform:'none'}],450);
+      await Promise.all([...fx.querySelectorAll('.wr')].map((w,n)=>go(w,[{transform:`translateX(${n?101:-101}%)`},{transform:'none'}],500,n*220)));
+      await go(q('.rv'),[{transform:'scaleY(0)'},{transform:'none'}],300);
+      await go(q('.rh'),[{transform:'scaleX(0)'},{transform:'none'}],300);
+      await go(q('.bow'),[{opacity:0,transform:'scale(3) rotate(50deg)'},{opacity:1,transform:'none'}],400);
+      await go(q('.tag'),[{opacity:0,transform:'rotate(-70deg)'},{opacity:1,transform:'rotate(12deg)'}],350);
+    }else{
+      say('Folding your letter…');
+      const p=q('.paper');
+      await go(p,[{transform:'translateY(-60px) rotate(-8deg)',opacity:0},{transform:'none',opacity:1}],600);
+      await go(q('.fold'),[{transform:'rotateX(0)'},{transform:'rotateX(179deg)'}],700,400);
+      await go(p,[{transform:'none'},{transform:'translateY(205px)'}],800,250);
+      q('.flap').style.zIndex=4;
+      await go(q('.flap'),[{transform:'rotateX(180deg)'},{transform:'rotateX(0)'}],600);
+    }
+  })();
+  return{
+    cancel:()=>fx.close(),
+    async lock(){
+      await pack;
+      const sh=q('.sh'),st=q('.st');
+      sh.style.transform='translateY(-13px)';
+      await go(q('.lk'),[{opacity:0,transform:'translateY(-200px) scale(2.2)'},{opacity:1,transform:'none'}],500);
+      await go(sh,[{transform:'translateY(-13px)'},{transform:'none'}],130,300);
+      navigator.vibrate?.(40);
+      say('Locked and sealed for KuyaRhud 🔒');
+      for(let n=0;n<14&&!still;n++){
+        const x=document.createElement('i'),a=n*.449;x.textContent='❄';x.style.top=gift?'240px':'258px';st.append(x);
+        go(x,[{transform:'scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*130}px,${Math.sin(a)*130}px) scale(1.6) rotate(180deg)`,opacity:0}],900);
+      }
+      await go(st,[{transform:'none'},{transform:'translateX(-9px) rotate(-3deg)'},{transform:'translateX(9px) rotate(3deg)'},{transform:'none'}],260);
+      await new Promise(r=>setTimeout(r,1100));
+      await go(st,[{transform:'none',opacity:1},{transform:gift?'translateY(32vh) scale(.12)':'translateY(-48vh) scale(.05) rotate(360deg)',opacity:.7}],900);
+    }
+  };
+}
+function form(type){
+  const id=crypto.randomUUID(); // same id on retry = never counted twice
+  const styles=['Classic / red','Golden','Green','Snowflake / blue','Heart'];
+  open(`<form id="f"><input name="sender" maxlength="60" placeholder="Your name (leave empty to stay anonymous)">`+
+  (type==='letter'?`<input name="title" maxlength="100" placeholder="Title (optional)"><textarea name="content" rows="6" maxlength="4000" required placeholder="Your message"></textarea><select name="style">${styles.map((s,i)=>`<option value="${[0,1,2,3,0][i]}">${s} envelope</option>`).join('')}</select>`:
+  `<input type="file" name="file" accept="image/jpeg,image/png,image/webp" required><img id="pre" alt=""><input name="content" maxlength="300" placeholder="Caption (optional)">`)+
+  `<button id="send">Send to KuyaRhud</button><p id="err" role="alert"></p></form>`);
+  const f=$('f');let uploaded=null;
+  if(f.file)f.file.onchange=()=>{const x=f.file.files[0];$('pre').src=x?URL.createObjectURL(x):''};
+  f.onsubmit=async e=>{
+    e.preventDefault();$('send').disabled=true;
+    const v=Object.fromEntries(new FormData(f)), file=f.file&&f.file.files[0];
+    let anim;
+    try{
+      if(file&&file.size>5e6)throw new Error('Choose a picture under 5 MB.');
+      if(file)v.style=parseInt(id[0],16)%4; // wrapping colour, same on retry
+      anim=sendFx(type,v,file?v.style:f.querySelector('select').selectedIndex,file&&$('pre').src);
+      if(file){
+        if(file.size>5e6)throw new Error('Choose a picture under 5 MB.');
+        if(uploaded!==file){
+          if(uploaded)throw new Error('Close this form and start again to change the picture.');
+          const u=await db.storage.from('memories').upload(id,file,{contentType:file.type});
+          if(u.error)throw u.error; uploaded=file;
+        }
+      }
+      const {error}=await db.from('contributions').insert({id,type,sender:v.sender.trim()||null,title:v.title||null,content:v.content||null,style:+v.style||0});
+      if(error&&error.code!=='23505')throw error;
+      await anim.lock().catch(()=>{});anim.cancel();
+      open(type==='image'?'<h2>Your gift is under the tree.</h2><p>Thank you for the picture!</p><div class="big">🎁</div>':'<h2>Your little memory has found its place.</h2><p>Thank you for helping KuyaRhud’s tree grow!</p><div class="big">🌱</div>');
+      cam.auto=true;load();
+    }catch(x){anim?.cancel();$('err').textContent='Not sent: '+x.message;$('send').disabled=false}
+  };
+}
+// Christmas lock. The database enforces it (christmas_lock.sql); this part only shows it.
+// Time left comes from the server, so changing the phone's date does nothing.
+async function lockInfo(){
+  const {data,error}=await db.rpc('christmas_status');
+  if(error)open(error.code==='PGRST202'?'<p>Run christmas_lock.sql in Supabase first.</p>':'<p>Could not check the Christmas lock. Please try again.</p>');
+  return data;
+}
+function wrapped(info){
+  open('<h2>Wrapped until Christmas 🎄</h2><p>Your memories open on December 25 at 12:00 AM, Philippine time.</p><div id="left" role="timer"></div><p id="tally"></p><button id="out">Sign out</button>');
+  const mine=pane, many=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+  let end=0,ticks=0,busy=false;
+  const set=d=>{end=performance.now()+d.seconds_left*1000;$('tally').textContent=[many(d.letters,'letter'),many(d.pictures+d.gifts,'gift')].join(', ')};
+  const tick=()=>{
+    const n=Math.max(0,Math.ceil((end-performance.now())/1000));
+    $('left').textContent=`${n/86400|0}d ${n/3600%24|0}h ${n/60%60|0}m ${n%60}s`;
+    if(!n||++ticks%20===0)resync();
+  };
+  // ask the server again now and then; at zero this opens everything by itself
+  set(info);
+  resync=async()=>{
+    if(busy)return;busy=true;
+    const {data}=await db.rpc('christmas_status');busy=false;
+    if(mine!==pane||!data)return;
+    if(data.unlocked)return dashboard();
+    set(data);
+  };
+  tick();clock=setInterval(tick,1000);
+  $('out').onclick=signOut;
+}
+async function signOut(){await db.auth.signOut();isOwner=false;$('d').close()}
+// Owner: the database only returns contents to KuyaRhud, and only from Christmas
+async function view(id){
+  if(!isOwner)return open('<p>This memory is safely wrapped. Only KuyaRhud can open it.</p>');
+  const lock=await lockInfo();
+  if(!lock)return;
+  if(!lock.unlocked)return wrapped(lock);
+  const {data:r,error}=await db.from('contributions').select().eq('id',id).single();
+  if(error)return open('<p>Could not open this memory. Try again.</p>');
+  open('<div id="v"></div><button id="del">Delete</button>');
+  const put=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;$('v').append(el);return el};
+  if(r.type==='gift')put('div',GIFTS[r.style%10].split(' ')[0]).className='big';
+  put('h2',r.title||(r.type==='gift'?GIFTS[r.style%10]:r.type));
+  if(r.type==='image'){const s=await db.storage.from('memories').createSignedUrl(id,600);if(s.data)put('img','').src=s.data.signedUrl}
+  put('p',r.content||'').style.whiteSpace='pre-wrap';
+  put('p','From '+(r.sender||'Anonymous')+', '+new Date(r.created_at).toLocaleString());
+  if(!r.is_read)db.from('contributions').update({is_read:true}).eq('id',id).then();
+  $('del').onclick=async()=>{
+    if($('del').textContent==='Delete')return $('del').textContent='Tap again to delete';
+    if(r.type==='image')await db.storage.from('memories').remove([id]);
+    const x=await db.from('contributions').delete().eq('id',id);
+    if(!x.error){drop(id);$('d').close()}
+  };
+}
+async function dashboard(page=0){
+  const lock=await lockInfo();
+  if(!lock)return;
+  if(!lock.unlocked)return wrapped(lock);
+  const count=f=>{let q=db.from('contributions').select('id',{count:'exact',head:true});return f?f(q):q};
+  const [l,i,p,u]=await Promise.all([...['letter','image','gift'].map(t=>count(q=>q.eq('type',t))),count(q=>q.eq('is_read',false))]);
+  const {data}=await db.from('contributions').select('id,type,sender,created_at,is_read').order('created_at',{ascending:false}).range(page*20,page*20+19);
+  open(`<h2>Your memories</h2><p>${l.count} letters, ${i.count+p.count} gifts, ${u.count} unopened</p><div id="list"></div><button id="prev">Newer</button><button id="next">Older</button><button id="out">Sign out</button>`);
+  (data||[]).forEach(r=>{const b=document.createElement('button');b.textContent=`${r.is_read?'':'● '}${r.type} from ${r.sender||'Anonymous'}, ${new Date(r.created_at).toLocaleDateString()}`;b.onclick=()=>view(r.id);$('list').append(b)});
+  $('prev').disabled=!page;$('prev').onclick=()=>dashboard(page-1);
+  $('next').disabled=(data||[]).length<20;$('next').onclick=()=>dashboard(page+1);
+  $('out').onclick=signOut;
+}
+async function checkOwner(){const {data}=await db.rpc('is_owner');isOwner=!!data;return isOwner}
+$('owner').onclick=async()=>{
+  if(!db)return open('<p>Connect Supabase first (see setup.sql).</p>');
+  if(await checkOwner())return dashboard();
+  open('<form id="f"><h2>Owner sign in</h2><input type="email" name="email" required placeholder="Email"><input type="password" name="password" required placeholder="Password"><button>Sign in</button><p id="err"></p></form>');
+  $('f').onsubmit=async e=>{e.preventDefault();
+    const {error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+    if(!error&&await checkOwner())dashboard();else $('err').textContent='That sign-in did not work.';
+  };
+};
+if(db){
+  db.channel('tree')
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'ornaments'},m=>add(m.new,true))
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'ornaments'},m=>drop(m.old.id))
+   .subscribe(s=>{if(s==='SUBSCRIBED')load()});
+  load();checkOwner();
+}else{$('count').textContent='0 Little Memories';$('note').textContent='Not connected yet: add your Supabase keys in index.html.'}
+</script></body></html>
